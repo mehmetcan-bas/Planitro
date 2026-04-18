@@ -5,9 +5,9 @@ import i18n from '../i18n';
 
 // ===== Helper: Create default columns for a new project =====
 const createDefaultColumns = () => [
-  { id: uuidv4(), title: i18n.t('column.todo'), type: 'todo', cards: [] },
-  { id: uuidv4(), title: i18n.t('column.inProgress'), type: 'in-progress', cards: [] },
-  { id: uuidv4(), title: i18n.t('column.done'), type: 'done', cards: [] },
+  { id: uuidv4(), title: 'Yapılacaklar', type: 'todo', cards: [] },
+  { id: uuidv4(), title: 'Devam Edenler', type: 'in-progress', cards: [] },
+  { id: uuidv4(), title: 'Tamamlananlar', type: 'done', cards: [] },
 ];
 
 // ===== Helper: Create a card =====
@@ -29,19 +29,19 @@ const createDefaultProject = () => {
   const cols = createDefaultColumns();
   cols[0].cards = [
     {
-      ...createCard({ title: i18n.t('store.sampleCard1Title'), description: i18n.t('store.sampleCard1Desc') }),
+      ...createCard({ title: 'Proje planını hazırla', description: 'Tüm görevlerin zaman çizelgesini belirle.' }),
     },
     {
       ...createCard({
-        title: i18n.t('store.sampleCard2Title'),
-        description: i18n.t('store.sampleCard2Desc'),
-        algorithm: i18n.t('store.sampleCard2Algo'),
+        title: 'UI tasarımını oluştur',
+        description: 'Figma üzerinde wireframe ve mockup hazırla.',
+        algorithm: 'Eğer proje planı bittiyse bu kartı aktif et',
       }),
     },
   ];
   cols[1].cards = [
     {
-      ...createCard({ title: i18n.t('store.sampleCard3Title'), description: i18n.t('store.sampleCard3Desc') }),
+      ...createCard({ title: 'API entegrasyonu', description: 'Backend servislerini frontend ile bağla.' }),
       status: 'in-progress',
       startedAt: Date.now() - 3600000,
       timeLog: [{ action: 'started', timestamp: Date.now() - 3600000 }],
@@ -49,7 +49,7 @@ const createDefaultProject = () => {
   ];
   cols[2].cards = [
     {
-      ...createCard({ title: i18n.t('store.sampleCard4Title'), description: i18n.t('store.sampleCard4Desc') }),
+      ...createCard({ title: 'Veritabanı şeması', description: 'PostgreSQL tabloları ve ilişkileri oluşturuldu.' }),
       status: 'done',
       completed: true,
       startedAt: Date.now() - 86400000,
@@ -62,7 +62,7 @@ const createDefaultProject = () => {
   ];
   return {
     id: uuidv4(),
-    title: i18n.t('store.sampleProject'),
+    title: 'Örnek Proje',
     emoji: '🚀',
     createdAt: Date.now(),
     columns: cols,
@@ -139,13 +139,6 @@ const useBoardStore = create(
         })),
 
       setActiveProject: (projectId) => set({ activeProjectId: projectId }),
-
-      // ===== Active project columns (convenience getter) =====
-      get columns() {
-        const state = get();
-        const project = getActiveProject(state);
-        return project ? project.columns : [];
-      },
 
       // ===== Column Actions (work on active project) =====
       addColumn: (title, type = 'custom') =>
@@ -648,12 +641,14 @@ const useBoardStore = create(
       },
     }),
     {
-      name: 'kanban-board-storage-v2',
-      onRehydrate: () => {
-        // After rehydration, ensure activeProjectId is set
-        return (state) => {
-          if (state && (!state.activeProjectId || !state.projects.find(p => p.id === state.activeProjectId))) {
-            if (state.projects.length > 0) {
+      name: 'kanban-board-storage-v3', // Sürüm yükselttik ki hatalı veriler sıfırlanıp düzelsin
+      onRehydrateStorage: () => {
+        return (state, error) => {
+          if (error) {
+            console.error('An error happened during rehydration', error);
+          } else if (state) {
+            // Rehydrate sonrası aktif proje yoksa ilk projeyi seç
+            if (!state.activeProjectId && state.projects && state.projects.length > 0) {
               state.activeProjectId = state.projects[0].id;
             }
           }
