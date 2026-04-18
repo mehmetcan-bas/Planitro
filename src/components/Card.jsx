@@ -1,9 +1,11 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { useTranslation } from 'react-i18next';
 import useBoardStore from '../store/useBoardStore';
 import { formatDuration } from './Analytics';
 
 export default function Card({ card, columnId, onClick }) {
+  const { t } = useTranslation();
   const {
     attributes,
     listeners,
@@ -39,9 +41,9 @@ export default function Card({ card, columnId, onClick }) {
       : null;
 
   const statusConfig = {
-    'todo': { label: 'Yapılacak', color: 'var(--color-text-muted)', bg: 'bg-white/5' },
-    'in-progress': { label: 'Devam Ediyor', color: 'var(--color-warning)', bg: 'bg-[var(--color-warning)]/10' },
-    'done': { label: 'Tamamlandı', color: 'var(--color-success)', bg: 'bg-[var(--color-success)]/10' },
+    'todo': { label: t('card.status.todo'), color: 'var(--color-text-muted)', bg: 'bg-white/5' },
+    'in-progress': { label: t('card.status.in-progress'), color: 'var(--color-warning)', bg: 'bg-[var(--color-warning)]/10' },
+    'done': { label: t('card.status.done'), color: 'var(--color-success)', bg: 'bg-[var(--color-success)]/10' },
   };
 
   const sc = statusConfig[status] || statusConfig.todo;

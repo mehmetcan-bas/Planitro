@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import useBoardStore from '../store/useBoardStore';
 import Analytics from './Analytics';
 
 export default function Header() {
+  const { t, i18n } = useTranslation();
   const [showInput, setShowInput] = useState(false);
   const [newColumnTitle, setNewColumnTitle] = useState('');
   const addColumn = useBoardStore((s) => s.addColumn);
@@ -34,6 +36,11 @@ export default function Header() {
     }
   };
 
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'tr' ? 'en' : 'tr';
+    i18n.changeLanguage(newLang);
+  };
+
   return (
     <>
       <header className="glass sticky top-0 z-50 px-6 py-4">
@@ -47,9 +54,9 @@ export default function Header() {
             </div>
             <div>
               <h1 className="text-xl font-bold gradient-text">
-                {activeProject ? activeProject.title : 'Planitro'}
+                {activeProject ? activeProject.title : t('header.title')}
               </h1>
-              <p className="text-xs text-[var(--color-text-muted)]">İş Akışı Yönetimi</p>
+              <p className="text-xs text-[var(--color-text-muted)]">{t('header.subtitle')}</p>
             </div>
           </div>
 
@@ -59,9 +66,9 @@ export default function Header() {
             {activeProject && (
               <div className="hidden sm:flex items-center gap-3">
                 <div className="text-right">
-                  <p className="text-xs text-[var(--color-text-muted)]">İlerleme</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">{t('header.progress')}</p>
                   <p className="text-sm font-semibold text-[var(--color-text-primary)]">
-                    {completedCards}/{totalCards} kart
+                    {t('header.cards', { completed: completedCards, total: totalCards })}
                   </p>
                 </div>
                 <div className="w-32 h-2 rounded-full bg-white/10 overflow-hidden">
@@ -77,11 +84,20 @@ export default function Header() {
               </div>
             )}
 
+            {/* Language Toggle Button */}
+            <button
+              onClick={toggleLanguage}
+              className="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-xs font-bold text-[var(--color-text-primary)] transition-colors border border-white/10 uppercase"
+              title="Change Language"
+            >
+              {i18n.language}
+            </button>
+
             {/* Analytics Button */}
             <button
               onClick={() => setAnalyticsOpen(true)}
               className="w-9 h-9 rounded-xl hover:bg-white/10 flex items-center justify-center text-white/60 hover:text-white transition-colors"
-              title="Analiz Paneli"
+              title={t('header.analytics')}
               id="analytics-btn"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -98,7 +114,7 @@ export default function Header() {
                     value={newColumnTitle}
                     onChange={(e) => setNewColumnTitle(e.target.value)}
                     onKeyDown={handleKeyDown}
-                    placeholder="Adım adı..."
+                    placeholder={t('header.addStepPlaceholder')}
                     autoFocus
                     className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-sm text-white placeholder-white/40 focus:outline-none focus:border-[var(--color-accent-start)] transition-colors w-40"
                     id="new-column-input"
@@ -108,7 +124,7 @@ export default function Header() {
                     className="px-3 py-2 rounded-lg gradient-btn text-white text-sm font-medium"
                     id="confirm-add-column"
                   >
-                    <span>Ekle</span>
+                    <span>{t('header.add')}</span>
                   </button>
                   <button
                     onClick={() => { setShowInput(false); setNewColumnTitle(''); }}
@@ -125,7 +141,7 @@ export default function Header() {
                   id="add-column-btn"
                 >
                   <span className="text-lg leading-none">+</span>
-                  <span>Yeni Adım</span>
+                  <span>{t('header.newStep')}</span>
                 </button>
               )
             )}

@@ -2,6 +2,7 @@ import { useState, useRef } from 'react';
 import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useDroppable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
+import { useTranslation } from 'react-i18next';
 import Card from './Card';
 import useBoardStore from '../store/useBoardStore';
 
@@ -17,6 +18,7 @@ const COLUMN_COLORS = [
 ];
 
 export default function Column({ column, columnIndex = 0, onCardClick }) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(column.title);
   const [showAddCard, setShowAddCard] = useState(false);
@@ -55,6 +57,10 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
 
   const cardIds = column.cards.map((c) => c.id);
   const completedCount = column.cards.filter((c) => c.completed).length;
+
+  const displayTitle = ['todo', 'in-progress', 'done'].includes(column.type) 
+    ? t(`column.${column.type}`) 
+    : column.title;
 
   // Title editing
   const handleTitleSave = () => {
@@ -131,12 +137,9 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
               id={`edit-column-title-${column.id}`}
             />
           ) : (
-            <h2
-              className="text-sm font-bold text-[var(--color-text-primary)] truncate cursor-text"
-              onDoubleClick={() => setIsEditing(true)}
-            >
-              {column.title}
-            </h2>
+            <h3 className="text-sm font-bold text-[var(--color-text-primary)] truncate cursor-text" title={displayTitle} onDoubleClick={() => setIsEditing(true)}>
+              {displayTitle}
+            </h3>
           )}
 
           {/* Card count badge */}
@@ -150,7 +153,7 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
           <button
             onClick={() => setIsEditing(true)}
             className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-colors"
-            title="Düzenle"
+            title={t('common.edit')}
             id={`edit-column-btn-${column.id}`}
           >
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -163,7 +166,7 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
               <button
                 onClick={() => deleteColumn(column.id)}
                 className="w-7 h-7 rounded-lg bg-[var(--color-danger)]/20 flex items-center justify-center text-[var(--color-danger)] hover:bg-[var(--color-danger)]/30 transition-colors"
-                title="Onayla"
+                title={t('common.confirm')}
                 id={`confirm-delete-column-${column.id}`}
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -173,7 +176,7 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
               <button
                 onClick={() => setShowDeleteConfirm(false)}
                 className="w-7 h-7 rounded-lg hover:bg-white/10 flex items-center justify-center text-white/40 hover:text-white transition-colors"
-                title="İptal"
+                title={t('common.cancel')}
                 id={`cancel-delete-column-${column.id}`}
               >
                 <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -185,7 +188,7 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
             <button
               onClick={() => setShowDeleteConfirm(true)}
               className="w-7 h-7 rounded-lg hover:bg-[var(--color-danger)]/10 flex items-center justify-center text-white/40 hover:text-[var(--color-danger)] transition-colors"
-              title="Sil"
+              title={t('common.delete')}
               id={`delete-column-btn-${column.id}`}
             >
               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -234,8 +237,8 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
               </svg>
             </div>
-            <p className="text-xs text-[var(--color-text-muted)]">Henüz kart yok</p>
-            <p className="text-[10px] text-white/20 mt-0.5">Aşağıdan kart ekleyin</p>
+            <p className="text-sm text-[var(--color-text-muted)] font-medium mb-1">{t('column.noCard')}</p>
+            <p className="text-xs text-white/20">{t('column.noCardDesc')}</p>
           </div>
         )}
       </div>
@@ -249,7 +252,7 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
               value={newCardTitle}
               onChange={(e) => setNewCardTitle(e.target.value)}
               onKeyDown={handleAddCardKeyDown}
-              placeholder="Kart başlığı..."
+              placeholder={t('column.titlePlaceholder')}
               autoFocus
               className="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-accent-start)] transition-colors"
               id={`add-card-input-${column.id}`}
@@ -260,27 +263,27 @@ export default function Column({ column, columnIndex = 0, onCardClick }) {
                 className="flex-1 px-3 py-2 rounded-xl gradient-btn text-white text-xs font-medium"
                 id={`confirm-add-card-${column.id}`}
               >
-                <span>Kart Ekle</span>
+                <span>{t('common.add')}</span>
               </button>
               <button
                 onClick={() => { setShowAddCard(false); setNewCardTitle(''); }}
                 className="px-3 py-2 rounded-xl hover:bg-white/10 text-white/60 text-xs transition-colors"
                 id={`cancel-add-card-${column.id}`}
               >
-                İptal
+                {t('common.cancel')}
               </button>
             </div>
           </div>
         ) : (
           <button
             onClick={() => setShowAddCard(true)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl hover:bg-white/5 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)] text-xs font-medium transition-all border border-dashed border-white/10 hover:border-white/20"
+            className="w-full py-2.5 rounded-xl border border-dashed border-white/10 text-white/40 hover:text-white/80 hover:bg-white/5 hover:border-white/20 text-xs font-medium transition-all flex items-center justify-center gap-2"
             id={`add-card-btn-${column.id}`}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            Kart Ekle
+            {t('column.addCard')}
           </button>
         )}
       </div>

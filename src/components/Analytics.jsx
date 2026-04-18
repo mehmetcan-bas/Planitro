@@ -1,37 +1,38 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import useBoardStore from '../store/useBoardStore';
+import i18n from '../i18n';
 
-// ===== Time formatting helpers =====
-function formatDuration(ms) {
-  if (!ms || ms <= 0) return '—';
+export const formatDuration = (ms) => {
+  if (!ms) return `0${i18n.t('analytics.timeFormat.s')}`;
   const seconds = Math.floor(ms / 1000);
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
   const days = Math.floor(hours / 24);
 
-  if (days > 0) return `${days}g ${hours % 24}s`;
-  if (hours > 0) return `${hours}s ${minutes % 60}dk`;
-  if (minutes > 0) return `${minutes}dk`;
-  return `${seconds}sn`;
-}
+  const parts = [];
+  if (days > 0) parts.push(`${days}${i18n.t('analytics.timeFormat.d')}`);
+  if (hours % 24 > 0) parts.push(`${hours % 24}${i18n.t('analytics.timeFormat.h')}`);
+  if (minutes % 60 > 0) parts.push(`${minutes % 60}${i18n.t('analytics.timeFormat.m')}`);
+  if (parts.length === 0 || seconds % 60 > 0) parts.push(`${seconds % 60}${i18n.t('analytics.timeFormat.s')}`);
 
-function formatDate(timestamp) {
-  if (!timestamp) return '—';
-  const d = new Date(timestamp);
-  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-  return `${d.getDate()} ${months[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-}
+  return parts.slice(0, 2).join(' ');
+};
 
-function formatDateShort(timestamp) {
-  if (!timestamp) return '—';
-  const d = new Date(timestamp);
-  const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-  return `${d.getDate()} ${months[d.getMonth()]}`;
-}
+export const formatDate = (dateString) => {
+  const date = new Date(dateString);
+  const months = i18n.t('analytics.months', { returnObjects: true });
+  return `${date.getDate()} ${months[date.getMonth()]} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+};
 
-export { formatDuration, formatDate, formatDateShort };
+export const formatDateShort = (dateString) => {
+  const date = new Date(dateString);
+  const months = i18n.t('analytics.months', { returnObjects: true });
+  return `${date.getDate()} ${months[date.getMonth()]}`;
+};
 
 export default function Analytics({ onClose }) {
+  const { t } = useTranslation();
   const getAnalytics = useBoardStore((s) => s.getAnalytics);
   const activeProjectId = useBoardStore((s) => s.activeProjectId);
   const projects = useBoardStore((s) => s.projects);
@@ -52,14 +53,14 @@ export default function Analytics({ onClose }) {
         {/* Header */}
         <div className="px-6 pt-6 pb-4 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-accent-start)]/20 flex items-center justify-center">
-              <svg className="w-5 h-5 text-[var(--color-accent-start)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <div className="w-10 h-10 rounded-xl gradient-btn flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/20">
+              <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
               </svg>
             </div>
             <div>
-              <h2 className="text-lg font-bold text-[var(--color-text-primary)]">Analiz Paneli</h2>
-              <p className="text-xs text-[var(--color-text-muted)]">Proje ve görev istatistikleri</p>
+              <h2 className="text-xl font-bold text-white">{t('analytics.title')}</h2>
+              <p className="text-xs text-[var(--color-text-muted)]">{t('analytics.desc')}</p>
             </div>
           </div>
           <button
@@ -78,7 +79,7 @@ export default function Analytics({ onClose }) {
           {/* Global Stats Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <StatCard
-              label="Toplam Görev"
+              label={t('analytics.totalTasks')}
               value={stats.globalTotal}
               icon={
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -88,7 +89,7 @@ export default function Analytics({ onClose }) {
               color="#667eea"
             />
             <StatCard
-              label="Tamamlanan"
+              label={t('analytics.completed')}
               value={stats.globalCompleted}
               icon={
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -98,7 +99,7 @@ export default function Analytics({ onClose }) {
               color="#10b981"
             />
             <StatCard
-              label="Devam Eden"
+              label={t('analytics.inProgress')}
               value={stats.globalInProgress}
               icon={
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -108,7 +109,7 @@ export default function Analytics({ onClose }) {
               color="#f59e0b"
             />
             <StatCard
-              label="Genel İlerleme"
+              label={t('analytics.progress')}
               value={`${stats.globalProgress}%`}
               icon={
                 <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -120,75 +121,55 @@ export default function Analytics({ onClose }) {
           </div>
 
           {/* Active Project Details */}
-          {stats.activeProjectStats && (
-            <div className="space-y-4">
-              <h3 className="text-sm font-bold text-[var(--color-text-primary)] flex items-center gap-2">
-                <span>{stats.activeProjectStats.project.emoji}</span>
-                {stats.activeProjectStats.project.title} — Detaylı Analiz
+          {activeProjectId && stats.activeProjectStats && (
+            <div className="mb-8">
+              <h3 className="text-sm font-bold text-[var(--color-text-primary)] mb-4 flex items-center gap-2">
+                {stats.activeProjectStats.emoji} {stats.activeProjectStats.title} — {t('analytics.detailAnalysis')}
               </h3>
-
-              {/* Time Stats */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)] mb-1">Ort. Tamamlanma Süresi</p>
-                  <p className="text-lg font-bold text-[var(--color-text-primary)]">
-                    {formatDuration(stats.activeProjectStats.avgDuration)}
-                  </p>
+                  <div className="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider font-semibold mb-1">{t('analytics.avgTime')}</div>
+                  <div className="text-lg font-bold text-white">{formatDuration(stats.activeProjectStats.averageCompletionTime)}</div>
                 </div>
                 <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)] mb-1">En Hızlı Görev</p>
-                  {stats.activeProjectStats.fastestTask ? (
-                    <>
-                      <p className="text-sm font-semibold text-[var(--color-success)] truncate">{stats.activeProjectStats.fastestTask.title}</p>
-                      <p className="text-xs text-[var(--color-text-muted)]">{formatDuration(stats.activeProjectStats.fastestTask.duration)}</p>
-                    </>
-                  ) : (
-                    <p className="text-sm text-[var(--color-text-muted)]">—</p>
+                  <div className="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider font-semibold mb-1">{t('analytics.fastest')}</div>
+                  <div className="text-sm font-bold text-[var(--color-success)] truncate" title={stats.activeProjectStats.fastestTask?.title || '-'}>
+                    {stats.activeProjectStats.fastestTask?.title || '-'}
+                  </div>
+                  {stats.activeProjectStats.fastestTask && (
+                    <div className="text-xs text-[var(--color-text-muted)] mt-1">{formatDuration(stats.activeProjectStats.fastestTask.duration)}</div>
                   )}
                 </div>
                 <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                  <p className="text-[10px] uppercase tracking-wider text-[var(--color-text-muted)] mb-1">En Yavaş Görev</p>
-                  {stats.activeProjectStats.slowestTask ? (
-                    <>
-                      <p className="text-sm font-semibold text-[var(--color-warning)] truncate">{stats.activeProjectStats.slowestTask.title}</p>
-                      <p className="text-xs text-[var(--color-text-muted)]">{formatDuration(stats.activeProjectStats.slowestTask.duration)}</p>
-                    </>
-                  ) : (
-                    <p className="text-sm text-[var(--color-text-muted)]">—</p>
+                  <div className="text-[10px] text-[var(--color-text-muted)] uppercase tracking-wider font-semibold mb-1">{t('analytics.slowest')}</div>
+                  <div className="text-sm font-bold text-[var(--color-warning)] truncate" title={stats.activeProjectStats.slowestTask?.title || '-'}>
+                    {stats.activeProjectStats.slowestTask?.title || '-'}
+                  </div>
+                  {stats.activeProjectStats.slowestTask && (
+                    <div className="text-xs text-[var(--color-text-muted)] mt-1">{formatDuration(stats.activeProjectStats.slowestTask.duration)}</div>
                   )}
                 </div>
               </div>
 
               {/* Recently Completed */}
-              {stats.activeProjectStats.completedCards.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider mb-3">
-                    Son Tamamlanan Görevler
-                  </h4>
+              {stats.activeProjectStats.completedTasks.length > 0 && (
+                <div className="mt-6">
+                  <h4 className="text-xs font-bold text-[var(--color-text-muted)] uppercase tracking-wider mb-3">{t('analytics.recentlyCompleted')}</h4>
                   <div className="space-y-2">
-                    {stats.activeProjectStats.completedCards.slice(0, 5).map((card) => (
-                      <div
-                        key={card.id}
-                        className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/5"
-                      >
-                        <div className="w-2 h-2 rounded-full bg-[var(--color-success)] shrink-0" />
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[var(--color-text-primary)] truncate">{card.title}</p>
-                          <div className="flex items-center gap-3 mt-0.5">
-                            <span className="text-[10px] text-[var(--color-text-muted)]">
-                              Bitiş: {formatDate(card.completedAt)}
-                            </span>
+                    {stats.activeProjectStats.completedTasks.slice(0, 5).map(task => (
+                      <div key={task.id} className="p-3 rounded-lg bg-white/5 border border-white/5 flex items-center justify-between">
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <div className="w-2 h-2 rounded-full bg-[var(--color-success)] shrink-0" />
+                          <div className="truncate">
+                            <p className="text-sm font-medium text-white truncate">{task.title}</p>
+                            <p className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
+                              {t('analytics.endPrefix')} {formatDate(task.completedAt)}
+                            </p>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className="text-xs font-semibold text-[var(--color-success)]">
-                            {formatDuration(card.duration)}
-                          </p>
-                          {card.startedAt && (
-                            <p className="text-[10px] text-[var(--color-text-muted)]">
-                              Başlangıç: {formatDateShort(card.startedAt)}
-                            </p>
-                          )}
+                          <div className="text-xs font-bold text-[var(--color-success)]">{formatDuration(task.duration)}</div>
+                          <div className="text-[9px] text-white/40 mt-0.5">{t('analytics.startPrefix')} {formatDateShort(task.startedAt)}</div>
                         </div>
                       </div>
                     ))}
@@ -201,7 +182,7 @@ export default function Analytics({ onClose }) {
           {/* All Projects Overview */}
           {stats.projectStats.length > 1 && (
             <div>
-              <h3 className="text-sm font-bold text-[var(--color-text-primary)] mb-3">Tüm Projeler</h3>
+              <h3 className="text-sm font-bold text-[var(--color-text-primary)] mb-3">{t('analytics.allProjects')}</h3>
               <div className="space-y-2">
                 {stats.projectStats.map((ps) => (
                   <div

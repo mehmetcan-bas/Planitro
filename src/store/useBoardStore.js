@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { v4 as uuidv4 } from 'uuid';
+import i18n from '../i18n';
 
 // ===== Helper: Create default columns for a new project =====
 const createDefaultColumns = () => [
-  { id: uuidv4(), title: 'Yapılacaklar', type: 'todo', cards: [] },
-  { id: uuidv4(), title: 'Devam Edenler', type: 'in-progress', cards: [] },
-  { id: uuidv4(), title: 'Tamamlananlar', type: 'done', cards: [] },
+  { id: uuidv4(), title: i18n.t('column.todo'), type: 'todo', cards: [] },
+  { id: uuidv4(), title: i18n.t('column.inProgress'), type: 'in-progress', cards: [] },
+  { id: uuidv4(), title: i18n.t('column.done'), type: 'done', cards: [] },
 ];
 
 // ===== Helper: Create a card =====
@@ -28,19 +29,19 @@ const createDefaultProject = () => {
   const cols = createDefaultColumns();
   cols[0].cards = [
     {
-      ...createCard({ title: 'Proje planını hazırla', description: 'Tüm görevlerin zaman çizelgesini belirle.' }),
+      ...createCard({ title: i18n.t('store.sampleCard1Title'), description: i18n.t('store.sampleCard1Desc') }),
     },
     {
       ...createCard({
-        title: 'UI tasarımını oluştur',
-        description: 'Figma üzerinde wireframe ve mockup hazırla.',
-        algorithm: 'Eğer proje planı bittiyse bu kartı aktif et',
+        title: i18n.t('store.sampleCard2Title'),
+        description: i18n.t('store.sampleCard2Desc'),
+        algorithm: i18n.t('store.sampleCard2Algo'),
       }),
     },
   ];
   cols[1].cards = [
     {
-      ...createCard({ title: 'API entegrasyonu', description: 'Backend servislerini frontend ile bağla.' }),
+      ...createCard({ title: i18n.t('store.sampleCard3Title'), description: i18n.t('store.sampleCard3Desc') }),
       status: 'in-progress',
       startedAt: Date.now() - 3600000,
       timeLog: [{ action: 'started', timestamp: Date.now() - 3600000 }],
@@ -48,7 +49,7 @@ const createDefaultProject = () => {
   ];
   cols[2].cards = [
     {
-      ...createCard({ title: 'Veritabanı şeması', description: 'PostgreSQL tabloları ve ilişkileri oluşturuldu.' }),
+      ...createCard({ title: i18n.t('store.sampleCard4Title'), description: i18n.t('store.sampleCard4Desc') }),
       status: 'done',
       completed: true,
       startedAt: Date.now() - 86400000,
@@ -61,7 +62,7 @@ const createDefaultProject = () => {
   ];
   return {
     id: uuidv4(),
-    title: 'Örnek Proje',
+    title: i18n.t('store.sampleProject'),
     emoji: '🚀',
     createdAt: Date.now(),
     columns: cols,
