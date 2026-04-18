@@ -155,7 +155,7 @@ body {
 
 /* ===== Sidebar ===== */
 .sidebar-panel {
-  background: rgba(15, 15, 35, 0.95);
+  background: var(--theme-glass);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border-right: 1px solid var(--color-glass-border);
