@@ -283,8 +283,8 @@ export default function Sidebar() {
               onClick={() => sidebarOpen ? setShowNewProject(true) : toggleSidebar()}
               className={`
                 w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl
-                hover:bg-white/5 text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]
-                text-xs font-medium transition-all border border-dashed border-white/10 hover:border-white/20
+                bg-white/5 hover:bg-white/10 text-[var(--color-text-primary)]
+                text-xs font-semibold transition-all border-2 border-dashed border-[var(--color-text-muted)]/40 hover:border-[var(--color-text-primary)]/60
               `}
               id="add-project-btn"
             >
