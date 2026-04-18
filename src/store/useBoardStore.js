@@ -81,6 +81,7 @@ const useBoardStore = create(
       activeProjectId: null, // Will be set on first load
       sidebarOpen: true,
       analyticsOpen: false,
+      theme: 'dark',
 
       // Initialize activeProjectId if not set
       initActiveProject: () => {
@@ -89,6 +90,10 @@ const useBoardStore = create(
           set({ activeProjectId: state.projects[0].id });
         }
       },
+
+      // ===== Theme =====
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () => set((state) => ({ theme: state.theme === 'dark' ? 'light' : 'dark' })),
 
       // ===== Sidebar =====
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),

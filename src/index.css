@@ -2,12 +2,20 @@
 
 /* ===== Custom Theme ===== */
 @theme {
-  --color-bg-primary: #0f0f23;
-  --color-bg-secondary: #1a1a2e;
-  --color-bg-tertiary: #16213e;
-  --color-glass: rgba(255, 255, 255, 0.05);
-  --color-glass-hover: rgba(255, 255, 255, 0.08);
-  --color-glass-border: rgba(255, 255, 255, 0.1);
+  --color-white: var(--color-inverted);
+
+  --color-bg-primary: var(--theme-bg-primary);
+  --color-bg-secondary: var(--theme-bg-secondary);
+  --color-bg-tertiary: var(--theme-bg-tertiary);
+  
+  --color-text-primary: var(--theme-text-primary);
+  --color-text-secondary: var(--theme-text-secondary);
+  --color-text-muted: var(--theme-text-muted);
+  
+  --color-glass: var(--theme-glass);
+  --color-glass-hover: var(--theme-glass-hover);
+  --color-glass-border: var(--theme-glass-border);
+
   --color-accent-start: #667eea;
   --color-accent-end: #764ba2;
   --color-success: #10b981;
@@ -15,10 +23,42 @@
   --color-danger: #ef4444;
   --color-danger-glow: rgba(239, 68, 68, 0.3);
   --color-warning: #f59e0b;
-  --color-text-primary: #e2e8f0;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
+  
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+/* ===== Light Theme (Default) ===== */
+:root {
+  --color-inverted: #000000;
+  
+  --theme-bg-primary: #f8fafc;
+  --theme-bg-secondary: #f1f5f9;
+  --theme-bg-tertiary: #e2e8f0;
+  
+  --theme-text-primary: #0f172a;
+  --theme-text-secondary: #334155;
+  --theme-text-muted: #64748b;
+  
+  --theme-glass: rgba(255, 255, 255, 0.6);
+  --theme-glass-hover: rgba(255, 255, 255, 0.8);
+  --theme-glass-border: rgba(0, 0, 0, 0.1);
+}
+
+/* ===== Dark Theme ===== */
+.dark {
+  --color-inverted: #ffffff;
+  
+  --theme-bg-primary: #0f0f23;
+  --theme-bg-secondary: #1a1a2e;
+  --theme-bg-tertiary: #16213e;
+  
+  --theme-text-primary: #e2e8f0;
+  --theme-text-secondary: #94a3b8;
+  --theme-text-muted: #64748b;
+  
+  --theme-glass: rgba(255, 255, 255, 0.05);
+  --theme-glass-hover: rgba(255, 255, 255, 0.08);
+  --theme-glass-border: rgba(255, 255, 255, 0.1);
 }
 
 /* ===== Global Styles ===== */
